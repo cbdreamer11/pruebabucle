@@ -21,15 +21,78 @@
     p { color: #64748b; line-height: 1.5; }
     .pie { margin-top: 24px; font-size: 13px; color: #94a3b8; }
     .pie b { color: var(--azul); }
+    #confeti {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 9999;
+    }
   </style>
 </head>
 <body>
   <div class="tarjeta">
     <div class="emoji">🔁</div>
-    <h1>¡Funcionó desde mi teléfono!</h1>
+    <h1>No soy programador, pero esto está funcionando y estoy feliz</h1>
     <p>Desde mi teléfono le voy a pedir a Claude que cambie algo de esta página,
        y voy a aprobar el cambio antes de que llegue aquí.</p>
     <div class="pie">Bucle de práctica · <b>versión 2</b></div>
   </div>
+
+  <canvas id="confeti"></canvas>
+  <script>
+    (function () {
+      const canvas = document.getElementById('confeti');
+      const ctx = canvas.getContext('2d');
+      let ancho, alto;
+
+      function ajustar() {
+        ancho = canvas.width = window.innerWidth;
+        alto = canvas.height = window.innerHeight;
+      }
+      ajustar();
+      window.addEventListener('resize', ajustar);
+
+      const colores = ['#2563eb', '#22c55e', '#f59e0b', '#ef4444', '#a855f7', '#ec4899', '#14b8a6'];
+      const cantidad = 160;
+      const piezas = [];
+
+      for (let i = 0; i < cantidad; i++) {
+        piezas.push({
+          x: Math.random() * ancho,
+          y: Math.random() * -alto,
+          ancho: 6 + Math.random() * 8,
+          alto: 8 + Math.random() * 10,
+          color: colores[Math.floor(Math.random() * colores.length)],
+          velY: 1.5 + Math.random() * 3.5,
+          velX: -1.5 + Math.random() * 3,
+          giro: Math.random() * Math.PI,
+          velGiro: -0.12 + Math.random() * 0.24
+        });
+      }
+
+      function dibujar() {
+        ctx.clearRect(0, 0, ancho, alto);
+        for (const p of piezas) {
+          p.y += p.velY;
+          p.x += p.velX;
+          p.giro += p.velGiro;
+
+          if (p.y > alto + 20) {
+            p.y = -20;
+            p.x = Math.random() * ancho;
+          }
+          if (p.x > ancho + 20) p.x = -20;
+          if (p.x < -20) p.x = ancho + 20;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.giro);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.ancho / 2, -p.alto / 2, p.ancho, p.alto);
+          ctx.restore();
+        }
+        requestAnimationFrame(dibujar);
+      }
+      dibujar();
+    })();
+  </script>
 </body>
 </html>
